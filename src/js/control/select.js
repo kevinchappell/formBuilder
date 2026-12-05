@@ -123,22 +123,28 @@ export default class controlSelect extends control {
         const optionAttrs = Object.assign({}, data, otherOptionAttrs)
         optionAttrs.type = optionType
 
+        const primaryInput = this.markup('input', null, optionAttrs)
         const otherValAttrs = {
           type: 'text',
           events: {
             input: evt => {
-              const otherInput = evt.target
-              const other = otherInput.parentElement.previousElementSibling
-              other.value = otherInput.value
+              primaryInput.value = evt.target.value
             },
           },
           id: `${otherOptionAttrs.id}-value`,
           className: 'other-val',
         }
-        const primaryInput = this.markup('input', null, optionAttrs)
-        const otherInputs = [document.createTextNode(control.mi18n('other')), this.markup('input', null, otherValAttrs)]
-        const inputLabel = this.markup('label', otherInputs, { for: optionAttrs.id })
-        const wrapper = this.markup('div', [primaryInput, inputLabel], { className: wrapperClass })
+        const otherText = document.createTextNode(control.mi18n('other'))
+        const otherValInput = this.markup('input', null, otherValAttrs)
+        let output
+        if (toggle) {
+          // the toggle styles hide every input inside .kc-toggle, so the text input stays outside the label
+          const toggleLabel = this.markup('label', [primaryInput, this.markup('span'), otherText], { className: 'kc-toggle' })
+          output = [toggleLabel, otherValInput]
+        } else {
+          output = [primaryInput, this.markup('label', [otherText, otherValInput], { for: optionAttrs.id })]
+        }
+        const wrapper = this.markup('div', output, { className: wrapperClass })
         options.push(wrapper)
       }
     }

@@ -55,6 +55,51 @@ describe('Test Checkbox Control', () => {
     expect($(element).find('input[type="text"]')).toHaveLength(1)
   })
 
+  test('other option uses toggle markup when toggle is set', async () => {
+    const controlInstance = new controlSelect({
+      'type': 'checkbox-group',
+      'label': 'Test',
+      'name': 'test-elem',
+      'access': false,
+      'other': true,
+      'toggle': true,
+      'values': [
+        {
+          'label': 'Option 1',
+          'value': 'option-1',
+        }
+      ]
+    }, false)
+
+    const element = controlInstance.build()
+    const otherCheckbox = $('#test-elem-other', element)[0]
+    expect(otherCheckbox.parentElement.classList.contains('kc-toggle')).toBe(true)
+    expect(otherCheckbox.nextElementSibling.tagName).toBe('SPAN')
+  })
+
+  test('text entered into other box updates other option when toggle is set', async () => {
+    const controlInstance = new controlSelect({
+      'type': 'checkbox-group',
+      'label': 'Test',
+      'name': 'test-elem',
+      'access': false,
+      'other': true,
+      'toggle': true,
+      'values': [
+        {
+          'label': 'Option 1',
+          'value': 'option-1',
+        }
+      ]
+    }, false)
+
+    const element = controlInstance.build()
+    const otherValue = $('#test-elem-other-value', element)[0]
+    otherValue.value = 'Test value'
+    otherValue.dispatchEvent(new Event('input'))
+    expect($('#test-elem-other', element).val()).toBe('Test value')
+  })
+
   test('required checkbox', async () => {
     const controlInstance = new controlSelect({
       'type': 'checkbox-group',
